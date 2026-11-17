@@ -36,7 +36,7 @@ module Faker
 
     def self.whole_saying(key)
       entry = saying_hash.fetch(key.respond_to?(:to_sym) ? key.to_sym : key)
-      Faker::Buront::Saying.new(title: entry[:title], body: entry[:body])
+      Faker::Buront::Saying.new(title: entry[:title].dup, body: entry[:body].dup)
     end
 
     def self.keys
