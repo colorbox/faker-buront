@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Actions used by the workflows (pinned by commit SHA). One PR per week for all of them.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a day after a release before proposing it.
+    cooldown:
+      default-days: 1
+    groups:
+      actions:
+        patterns: [ '*' ]
+  # Gem dependencies declared in the gemspec.
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a day after a release before proposing it.
+    cooldown:
+      default-days: 1

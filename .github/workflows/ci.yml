@@ -28,3 +28,25 @@ jobs:
           bundler-cache: true
       - name: Run tests
         run: bundle exec rake test
+
+  # Merges Dependabot pull requests once every test job has passed.
+  # Skipped if anyone other than Dependabot has pushed to the pull request.
+  automerge:
+    name: Merge Dependabot update
+    needs: test
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge
+        run: gh pr merge --merge --match-head-commit "$HEAD_SHA" "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
