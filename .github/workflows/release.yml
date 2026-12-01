@@ -1,11 +1,15 @@
 name: Release
 
 on:
+  # Run manually on master: tags the version in version.rb and publishes it.
+  workflow_dispatch:
+  # Pushing a v* tag by hand still publishes that tag.
   push:
     tags: [ 'v*' ]
 
 jobs:
   release:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -17,5 +21,16 @@ jobs:
         with:
           ruby-version: '3.4'
           bundler-cache: true
-      - name: Publish to RubyGems
+      - name: Check that this version is not tagged yet
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          version=$(ruby -Ilib -e 'require "faker/buront/version"; print Faker::Buront::VERSION')
+          if git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null; then
+            echo "::error::v${version} is already tagged. Bump lib/faker/buront/version.rb first."
+            exit 1
+          fi
+          echo "Releasing v${version}"
+      # Runs `rake release`: creates and pushes the v<version> tag if it does not
+      # exist yet, then builds the gem and pushes it via Trusted Publishing.
+      - name: Tag and publish to RubyGems
         uses: rubygems/release-gem@6317d8d1f7e28c24d28f6eff169ea854948bd9f7 # v1.2.0
