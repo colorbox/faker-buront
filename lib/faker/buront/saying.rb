@@ -16,8 +16,8 @@ module Faker
         body_array.join
       end
 
-      def random_body_oneline
-        body_array.sample
+      def random_body_oneline(random: Random)
+        body_array.sample(random: random)
       end
     end
   end
