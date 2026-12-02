@@ -5,6 +5,13 @@ require 'faker/buront/saying'
 
 module Faker
   module Buront
+    # Misspelled keys that keep working as aliases of the corrected ones.
+    KEY_ALIASES = {
+      siily_fooly: :silly_fooly,
+      everyone_pay_attension: :everyone_pay_attention,
+      guratton_swift: :gratton_swift
+    }.freeze
+
     def self.random_part_of_saying
       random_whole_saying.body_array.sample
     end
@@ -35,13 +42,20 @@ module Faker
     end
 
     def self.whole_saying(key)
-      entry = saying_hash.fetch(key.respond_to?(:to_sym) ? key.to_sym : key)
-      Faker::Buront::Saying.new(title: entry[:title], body: entry[:body])
+      key = canonical_key(key)
+      entry = saying_hash.fetch(key)
+      Faker::Buront::Saying.new(title: entry[:title], body: entry[:body], key: key)
     end
 
     def self.keys
       saying_hash.keys
     end
+
+    def self.canonical_key(key)
+      key = key.to_sym if key.respond_to?(:to_sym)
+      KEY_ALIASES.fetch(key, key)
+    end
+    private_class_method :canonical_key
 
     def self.saying_hash
       saying_file = "#{File.dirname(__FILE__)}/../../config/saying.yml"
