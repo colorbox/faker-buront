@@ -9,6 +9,10 @@ module Faker
         oneline
       end
 
+      def reply?
+        REPLY_KEY_PATTERN.match?(key.to_s)
+      end
+
       def body_array
         body.split("\n").reject { |line| line.strip.empty? }
       end

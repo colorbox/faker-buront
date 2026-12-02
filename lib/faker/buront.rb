@@ -12,20 +12,23 @@ module Faker
       guratton_swift: :gratton_swift
     }.freeze
 
-    def self.random_part_of_saying
-      random_whole_saying.body_array.sample
+    # Replies to a saying are stored as "<key>_res", "<key>_res2", ...
+    REPLY_KEY_PATTERN = /_res(\d*)\z/
+
+    def self.random_part_of_saying(include_replies: true)
+      random_whole_saying(include_replies: include_replies).body_array.sample
     end
 
-    def self.random_saying_title
-      random_whole_saying.title
+    def self.random_saying_title(include_replies: true)
+      random_whole_saying(include_replies: include_replies).title
     end
 
-    def self.random_saying
-      random_whole_saying.oneline
+    def self.random_saying(include_replies: true)
+      random_whole_saying(include_replies: include_replies).oneline
     end
 
-    def self.random_whole_saying
-      random_title = keys.sample
+    def self.random_whole_saying(include_replies: true)
+      random_title = (include_replies ? keys : keys.grep_v(REPLY_KEY_PATTERN)).sample
       whole_saying(random_title)
     end
 
@@ -49,6 +52,14 @@ module Faker
 
     def self.keys
       saying_hash.keys
+    end
+
+    # Returns the original saying followed by its replies, in order.
+    # A reply key returns the thread it belongs to.
+    def self.thread(key)
+      root = whole_saying(canonical_key(key).to_s.sub(REPLY_KEY_PATTERN, ''))
+      reply_keys = keys.select { |k| k != root.key && k.to_s.sub(REPLY_KEY_PATTERN, '') == root.key.to_s }
+      [root, *reply_keys.sort_by { |k| k[REPLY_KEY_PATTERN, 1].to_i }.map { |k| whole_saying(k) }]
     end
 
     def self.canonical_key(key)
