@@ -55,6 +55,15 @@ You can get above with random
 => "裏世界でひっそり幕を閉じる"
 ```
 
+Set a seeded generator to get the same results on every run.
+
+```console
+> Faker::Buront.random = Random.new(42)
+> Faker::Buront.random_saying_title
+=> "..." # always the same title for this seed
+> Faker::Buront.random = nil # back to the default generator
+```
+
 You can get whole saying object that constracted with title and body.
 
 ```apple js

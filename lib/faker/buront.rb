@@ -6,7 +6,7 @@ require 'faker/buront/saying'
 module Faker
   module Buront
     def self.random_part_of_saying
-      random_whole_saying.body_array.sample
+      random_whole_saying.random_body_oneline(random: random)
     end
 
     def self.random_saying_title
@@ -18,12 +18,12 @@ module Faker
     end
 
     def self.random_whole_saying
-      random_title = keys.sample
+      random_title = keys.sample(random: random)
       whole_saying(random_title)
     end
 
     def self.part_of_saying(key)
-      whole_saying(key).random_body_oneline
+      whole_saying(key).random_body_oneline(random: random)
     end
 
     def self.saying_title(key)
@@ -37,6 +37,16 @@ module Faker
     def self.whole_saying(key)
       entry = saying_hash.fetch(key.respond_to?(:to_sym) ? key.to_sym : key)
       Faker::Buront::Saying.new(title: entry[:title], body: entry[:body])
+    end
+
+    # Set a seeded generator (e.g. Random.new(42)) to get reproducible results.
+    # Setting nil goes back to the default generator.
+    def self.random=(random)
+      @random = random
+    end
+
+    def self.random
+      @random || Random
     end
 
     def self.keys
