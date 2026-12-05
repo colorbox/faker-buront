@@ -72,6 +72,23 @@ The saying object is immutable and knows its key. `to_s` returns the body in one
 => true
 ```
 
+### Threads
+
+Some sayings have replies, stored under `<key>_res`, `<key>_res2` and so on. `thread` returns the saying followed by its replies.
+
+```console
+> Faker::Buront.thread(:modesty).map(&:key)
+=> [:modesty, :modesty_res, :modesty_res2]
+```
+
+Replies can be left out of the random methods.
+
+```console
+> Faker::Buront.random_saying(include_replies: false)
+> Faker::Buront.random_whole_saying(include_replies: false).reply?
+=> false
+```
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
