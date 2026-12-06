@@ -27,9 +27,9 @@ class Faker::BurontTest < Minitest::Test
     assert_equal(expect_body_first_oneline, actual_body_first_line)
   end
 
-  def test_with_fooly_silly
+  def test_with_silly_fooly
     expected_oneline = 'またageてやがるメール欄に何か入れてればageを見破れないとでも思った浅はかさは愚かしい'
-    actual_oneline = Faker::Buront.whole_saying(:siily_fooly).oneline
+    actual_oneline = Faker::Buront.whole_saying(:silly_fooly).oneline
 
     assert_equal(expected_oneline, actual_oneline)
   end
