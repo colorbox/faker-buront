@@ -4,20 +4,30 @@ require 'faker/buront/saying'
 
 module Faker
   module Buront
-    def self.random_part_of_saying
-      random_whole_saying.random_body_oneline(random: random)
+    # Misspelled keys that keep working as aliases of the corrected ones.
+    KEY_ALIASES = {
+      siily_fooly: :silly_fooly,
+      everyone_pay_attension: :everyone_pay_attention,
+      guratton_swift: :gratton_swift
+    }.freeze
+
+    # Replies to a saying are stored as "<key>_res", "<key>_res2", ...
+    REPLY_KEY_PATTERN = /_res(\d*)\z/
+
+    def self.random_part_of_saying(include_replies: true)
+      random_whole_saying(include_replies: include_replies).random_body_oneline(random: random)
     end
 
-    def self.random_saying_title
-      random_whole_saying.title
+    def self.random_saying_title(include_replies: true)
+      random_whole_saying(include_replies: include_replies).title
     end
 
-    def self.random_saying
-      random_whole_saying.oneline
+    def self.random_saying(include_replies: true)
+      random_whole_saying(include_replies: include_replies).oneline
     end
 
-    def self.random_whole_saying
-      random_title = keys.sample(random: random)
+    def self.random_whole_saying(include_replies: true)
+      random_title = (include_replies ? keys : keys.grep_v(REPLY_KEY_PATTERN)).sample(random: random)
       whole_saying(random_title)
     end
 
@@ -34,8 +44,9 @@ module Faker
     end
 
     def self.whole_saying(key)
-      entry = saying_hash.fetch(key.respond_to?(:to_sym) ? key.to_sym : key)
-      Faker::Buront::Saying.new(title: entry[:title].dup, body: entry[:body].dup)
+      key = canonical_key(key)
+      entry = saying_hash.fetch(key)
+      Faker::Buront::Saying.new(title: entry[:title].dup, body: entry[:body].dup, key: key)
     end
 
     # Set a seeded generator (e.g. Random.new(42)) to get reproducible results.
@@ -51,6 +62,20 @@ module Faker
     def self.keys
       saying_hash.keys
     end
+
+    # Returns the original saying followed by its replies, in order.
+    # A reply key returns the thread it belongs to.
+    def self.thread(key)
+      root = whole_saying(canonical_key(key).to_s.sub(REPLY_KEY_PATTERN, ''))
+      reply_keys = keys.select { |k| k != root.key && k.to_s.sub(REPLY_KEY_PATTERN, '') == root.key.to_s }
+      [root, *reply_keys.sort_by { |k| k[REPLY_KEY_PATTERN, 1].to_i }.map { |k| whole_saying(k) }]
+    end
+
+    def self.canonical_key(key)
+      key = key.to_sym if key.respond_to?(:to_sym)
+      KEY_ALIASES.fetch(key, key)
+    end
+    private_class_method :canonical_key
 
     def self.saying_hash
       saying_file = "#{File.dirname(__FILE__)}/../../config/saying.yml"

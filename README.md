@@ -71,6 +71,33 @@ You can get whole saying object that constracted with title and body.
 => #<Faker::Buront::Saying:0x00007f9f620794b0 @title="ナイトと忍者のＬＳ信頼度は違いすぎた", @body="やはり忍者よりナイトの方が頼りにされていた\nキングベヒーもスとの戦いでおれは集合時間に遅れてしまったんだがちょうどわきはじめたみたいでなんとか耐えているみたいだった\nおれはジュノにいたので急いだ\nところがアワレにも忍者がくずれそうになっているっぽいのがＬＳ会話で叫んでいた\nどうやら忍者がたよりないらしく「はやくきて～はやくきて～」と泣き叫んでいるＬＳメンバーのために俺はとんずらを使って普通ならまだ付かない時間できょうきょ参戦すると\n「もうついたのか！」「はやい！」「きた！盾きた！」「メイン盾きた！」「これで勝つる！」と大歓迎状態だった\n忍者はアワレにも盾の役目を果たせず死んでいた\n近くですばやくフラッシュを使い盾をした\n忍者から裏テルで「勝ったと思うなよ・・・」ときたがＬＳメンバーがどっちの見方だかは一瞬でわからないみたいだった\n「もう勝負ついてるから」というと黙ったので戦士サポ忍の後ろに回り不意だまスフィストを打つと何回かしてたらキングベヒんもスは倒された\n「ナイトのおかげだ」「助かった、終わったと思ったよ」と忍者を行き帰らせるのも忘れてメンバーがおれのまわりに集まってきた忘れられてる忍者がかわいそうだった\n普通なら裏テルのことで無視する人がぜいいんだろうがおれは無視できなかった\nみんなとよｒこびほめられたかったのでレイズを唱えてやったらそうとう自分の裏テルが恥ずかしかったのかＨＰに帰って行った">
 ```
 
+The saying object is immutable and knows its key. `to_s` returns the body in one line.
+
+```console
+> saying = Faker::Buront.random_whole_saying
+> saying.key
+=> :rage
+> "#{saying}" == Faker::Buront.saying(:rage)
+=> true
+```
+
+### Threads
+
+Some sayings have replies, stored under `<key>_res`, `<key>_res2` and so on. `thread` returns the saying followed by its replies.
+
+```console
+> Faker::Buront.thread(:modesty).map(&:key)
+=> [:modesty, :modesty_res, :modesty_res2]
+```
+
+Replies can be left out of the random methods.
+
+```console
+> Faker::Buront.random_saying(include_replies: false)
+> Faker::Buront.random_whole_saying(include_replies: false).reply?
+=> false
+```
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.

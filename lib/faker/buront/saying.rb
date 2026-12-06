@@ -1,11 +1,16 @@
 module Faker
   module Buront
-    class Saying
-      attr_accessor :title, :body
+    Saying = Data.define(:title, :body, :key) do
+      def initialize(title:, body:, key: nil)
+        super
+      end
 
-      def initialize(title:, body:)
-        self.title = title
-        self.body = body
+      def to_s
+        oneline
+      end
+
+      def reply?
+        REPLY_KEY_PATTERN.match?(key.to_s)
       end
 
       def body_array
