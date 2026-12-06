@@ -1,4 +1,3 @@
-require 'active_support/core_ext/hash/keys'
 require 'yaml'
 require 'faker/buront/version'
 require 'faker/buront/saying'
@@ -16,7 +15,7 @@ module Faker
     REPLY_KEY_PATTERN = /_res(\d*)\z/
 
     def self.random_part_of_saying(include_replies: true)
-      random_whole_saying(include_replies: include_replies).body_array.sample
+      random_whole_saying(include_replies: include_replies).random_body_oneline(random: random)
     end
 
     def self.random_saying_title(include_replies: true)
@@ -28,12 +27,12 @@ module Faker
     end
 
     def self.random_whole_saying(include_replies: true)
-      random_title = (include_replies ? keys : keys.grep_v(REPLY_KEY_PATTERN)).sample
+      random_title = (include_replies ? keys : keys.grep_v(REPLY_KEY_PATTERN)).sample(random: random)
       whole_saying(random_title)
     end
 
     def self.part_of_saying(key)
-      whole_saying(key).random_body_oneline
+      whole_saying(key).random_body_oneline(random: random)
     end
 
     def self.saying_title(key)
@@ -47,7 +46,17 @@ module Faker
     def self.whole_saying(key)
       key = canonical_key(key)
       entry = saying_hash.fetch(key)
-      Faker::Buront::Saying.new(title: entry[:title], body: entry[:body], key: key)
+      Faker::Buront::Saying.new(title: entry[:title].dup, body: entry[:body].dup, key: key)
+    end
+
+    # Set a seeded generator (e.g. Random.new(42)) to get reproducible results.
+    # Setting nil goes back to the default generator.
+    def self.random=(random)
+      @random = random
+    end
+
+    def self.random
+      @random || Random
     end
 
     def self.keys
@@ -70,7 +79,7 @@ module Faker
 
     def self.saying_hash
       saying_file = "#{File.dirname(__FILE__)}/../../config/saying.yml"
-      @saying_hash ||= YAML.load_file(saying_file).deep_symbolize_keys
+      @saying_hash ||= YAML.load_file(saying_file, symbolize_names: true)
     end
     private_class_method :saying_hash
   end
